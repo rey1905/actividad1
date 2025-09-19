@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Piedra Papel Tijera</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>Piedra, Papel o Tijera</h1>
+    <p>Elige tu jugada:</p>
+
+    <div class="choices">
+      <button onclick="play('piedra')">🪨 Piedra</button>
+      <button onclick="play('papel')">📄 Papel</button>
+      <button onclick="play('tijera')">✂️ Tijera</button>
+    </div>
+
+    <div id="result" class="result"></div>
+
+    <div class="help">
+      <small>La CPU elige aleatoriamente. Resultado calculado en el servidor.</small>
+    </div>
+  </div>
+
+  <script>
+    async function play(choice) {
+      const resultEl = document.getElementById('result');
+      resultEl.textContent = 'Jugando...';
+      try {
+        const resp = await fetch('/play', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ choice })
+        });
+
+        if (!resp.ok) {
+          const err = await resp.json();
+          resultEl.textContent = err.error || 'Error del servidor';
+          return;
+        }
+
+        const data = await resp.json();
+        resultEl.innerHTML = `
+          Tú: <strong>${data.player}</strong><br>
+          CPU: <strong>${data.computer}</strong><br>
+          <span class="message">${data.message}</span>
+        `;
+      } catch (e) {
+        resultEl.textContent = 'Error de conexión';
+      }
+    }
+  </script>
+</body>
+</html>
